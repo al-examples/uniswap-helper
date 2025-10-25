@@ -1,0 +1,42 @@
+name: Ethereum helper CI
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "**"
+      - ".github/workflows/test.yml"
+  pull_request:
+    paths:
+      - "**"
+      - ".github/workflows/test.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.5
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint --if-present
+
+      - name: Test
+        run: npm test
+        env:
+          INFURA_GAS_URL: "https://gas.api.infura.io/"
+          INFURA_API_KEY: "KEY"
+          INFURA_API_SECRET: "SECRET"
+          ALCHEMY_URL: "https://eth-mainnet.g.alchemy.com/v2/"

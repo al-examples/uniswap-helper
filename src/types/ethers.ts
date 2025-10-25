@@ -1,0 +1,1 @@
+export const ETHERS_PROVIDER = 'ETHERS_PROVIDER';
